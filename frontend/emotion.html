@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Emotion Detection — VoiceCraft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="mobile.css">
+<style>
+  .em-wrap { max-width: 820px; margin: 0 auto; padding: 30px 20px 80px; }
+  .em-header { text-align: center; margin-bottom: 40px; }
+  .em-badge {
+    display: inline-block; background: rgba(253,121,168,0.12); color: #e84393;
+    font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 50px; margin-bottom: 14px;
+  }
+  .em-title {
+    font-family: var(--font-serif, 'Playfair Display', serif);
+    font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 700;
+    color: var(--text-head, #1a1d2e); margin: 0 0 10px;
+  }
+  .em-subtitle { color: var(--text-muted, #7a8199); font-size: 0.95rem; max-width: 460px; margin: 0 auto; line-height: 1.6; }
+
+  /* Big Emotion Display */
+  .emotion-display {
+    background: rgba(255,255,255,0.9); backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.95); border-radius: 28px;
+    padding: 40px 30px; text-align: center; margin-bottom: 24px;
+    box-shadow: 0 8px 32px rgba(60,70,130,0.1); position: relative; overflow: hidden;
+    transition: all 0.4s ease;
+  }
+  .emotion-display::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--emotion-bg, rgba(108,92,231,0.04));
+    transition: background 0.6s ease; pointer-events: none;
+  }
+  .emotion-emoji { font-size: 5rem; margin-bottom: 12px; display: block; transition: all 0.4s; }
+  .emotion-name {
+    font-family: var(--font-serif, 'Playfair Display', serif);
+    font-size: 2rem; font-weight: 700; color: var(--text-head, #1a1d2e);
+    margin-bottom: 6px; transition: color 0.4s;
+  }
+  .emotion-score {
+    font-size: 0.85rem; color: var(--text-muted, #7a8199); margin-bottom: 20px;
+  }
+  .confidence-bar-wrap {
+    max-width: 300px; margin: 0 auto; height: 8px;
+    background: rgba(60,70,130,0.1); border-radius: 4px; overflow: hidden;
+  }
+  .confidence-bar {
+    height: 100%; border-radius: 4px;
+    background: var(--emotion-color, #6c5ce7);
+    width: 0%; transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  /* Emotion Grid */
+  .em-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px; margin-bottom: 24px;
+  }
+  .em-card {
+    background: rgba(255,255,255,0.82); border: 2px solid transparent;
+    border-radius: 18px; padding: 18px 12px; text-align: center;
+    transition: all 0.3s; box-shadow: 0 2px 12px rgba(60,70,130,0.06);
+  }
+  .em-card.active { box-shadow: 0 8px 24px rgba(0,0,0,0.1); transform: scale(1.04); }
+  .em-card-emoji { font-size: 2rem; margin-bottom: 7px; display: block; }
+  .em-card-label { font-size: 0.75rem; font-weight: 700; color: var(--text-soft, #4a5270); }
+  .em-card-val { font-size: 1.1rem; font-weight: 800; margin-top: 4px; }
+
+  /* Recording status */
+  .em-status-bar {
+    display: flex; align-items: center; gap: 14px; padding: 16px 20px;
+    background: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.95);
+    border-radius: 18px; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+    box-shadow: 0 4px 20px rgba(60,70,130,0.07);
+  }
+  .em-dot { width: 8px; height: 8px; border-radius: 50%; background: #ccc; flex-shrink: 0; }
+  .em-dot.active { background: #00b894; animation: pulse 1.4s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.5)} }
+  .em-status-text { font-size: 0.875rem; color: var(--text-soft, #4a5270); flex: 1; min-width: 140px; }
+  .em-rec-btn {
+    padding: 11px 26px; border: none; border-radius: 50px; cursor: pointer;
+    font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 700; font-size: 0.88rem; transition: all 0.22s;
+    background: linear-gradient(135deg, #fd79a8, #e84393); color: #fff;
+    box-shadow: 0 6px 20px rgba(232,67,147,0.28);
+  }
+  .em-rec-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(232,67,147,0.36); }
+  .em-rec-btn.stop { background: linear-gradient(135deg, #636e72, #b2bec3); box-shadow: 0 6px 20px rgba(100,110,114,0.28); }
+
+  /* Transcript with emotions */
+  .em-transcript {
+    background: rgba(255,255,255,0.88); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.95); border-radius: 22px;
+    padding: 24px; margin-bottom: 24px; min-height: 180px;
+    box-shadow: 0 4px 24px rgba(60,70,130,0.08);
+  }
+  .em-transcript-title { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted, #7a8199); margin-bottom: 16px; }
+  .em-segment {
+    display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+  .em-seg-icon {
+    font-size: 1.6rem; flex-shrink: 0; width: 36px; text-align: center; padding-top: 4px;
+  }
+  .em-seg-body { flex: 1; }
+  .em-seg-tag {
+    display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 2px 10px;
+    border-radius: 50px; margin-bottom: 5px; color: #fff;
+  }
+  .em-seg-text {
+    font-size: 0.9rem; color: var(--text-soft, #4a5270); line-height: 1.6;
+    background: rgba(60,70,130,0.04); border-radius: 0 12px 12px 12px; padding: 10px 14px;
+  }
+  .empty-em { text-align: center; padding: 40px; color: var(--text-muted, #7a8199); }
+
+  /* History chart */
+  .em-history {
+    background: rgba(255,255,255,0.88); border: 1px solid rgba(255,255,255,0.95);
+    border-radius: 22px; padding: 24px; margin-bottom: 24px;
+    box-shadow: 0 4px 24px rgba(60,70,130,0.08);
+  }
+  .em-history-title { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted, #7a8199); margin-bottom: 16px; }
+  .em-timeline { display: flex; gap: 6px; align-items: flex-end; height: 60px; }
+  .em-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .em-bar { width: 100%; border-radius: 4px 4px 0 0; min-height: 4px; transition: height 0.4s ease; }
+  .em-bar-label { font-size: 0.6rem; color: var(--text-muted, #7a8199); }
+
+  .action-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-sm {
+    padding: 10px 20px; border: 1.5px solid rgba(60,70,130,0.15);
+    background: rgba(255,255,255,0.8); border-radius: 50px; cursor: pointer;
+    font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+    font-size: 0.82rem; font-weight: 700; color: var(--text-soft, #4a5270);
+    transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+  }
+  .btn-sm:hover { border-color: #e84393; color: #e84393; background: rgba(232,67,147,0.06); }
+
+  @media (max-width: 540px) {
+    .em-grid { grid-template-columns: repeat(3, 1fr); }
+    .emotion-emoji { font-size: 3.5rem; }
+  }
+  @media (max-width: 360px) {
+    .em-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body class="page-home">
+<div class="orb-extra"></div>
+
+<nav class="navbar">
+  <div class="nav-logo" onclick="window.location.href='dashboard.html'" style="cursor:pointer;">
+    <div class="logo-icon">◈</div>
+    <span>VoiceCraft</span>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <a href="speaker.html" class="nav-link">🎙️ Speakers</a>
+    <a href="saved_files.html" class="nav-link">📂 Files</a>
+  </div>
+</nav>
+
+<div class="em-wrap">
+  <div class="em-header">
+    <div class="em-badge">💡 New Feature</div>
+    <h1 class="em-title">Emotion Detection</h1>
+    <p class="em-subtitle">Speak naturally — VoiceCraft analyzes the emotion and sentiment behind your words in real time.</p>
+  </div>
+
+  <!-- Big Emotion Card -->
+  <div class="emotion-display" id="emotionDisplay">
+    <span class="emotion-emoji" id="emotionEmoji">💬</span>
+    <div class="emotion-name" id="emotionName">Waiting…</div>
+    <div class="emotion-score" id="emotionScore">Start speaking to detect emotions</div>
+    <div class="confidence-bar-wrap">
+      <div class="confidence-bar" id="confBar"></div>
+    </div>
+  </div>
+
+  <!-- Emotion Scores Grid -->
+  <div class="em-grid" id="emGrid">
+    <!-- Filled by JS -->
+  </div>
+
+  <!-- Recording Bar -->
+  <div class="em-status-bar">
+    <div class="em-dot" id="emDot"></div>
+    <span class="em-status-text" id="emStatus">Press Record and speak in English for best results.</span>
+    <button class="em-rec-btn" id="emRecBtn" onclick="toggleRec()">💡 Detect Emotions</button>
+  </div>
+
+  <!-- Transcript with emotion labels -->
+  <div class="em-transcript">
+    <div class="em-transcript-title">📜 Emotion-Tagged Transcript</div>
+    <div id="emTranscript">
+      <div class="empty-em">
+        <p>🎙️ Speak to see emotion-tagged transcript here</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Emotion History Timeline -->
+  <div class="em-history">
+    <div class="em-history-title">📊 Emotion History (Last 20)</div>
+    <div class="em-timeline" id="emTimeline">
+      <div style="color:var(--text-muted);font-size:0.8rem;align-self:center;">No data yet.</div>
+    </div>
+  </div>
+
+  <div class="action-row">
+    <button class="btn-sm" onclick="clearAll()">🗑️ Clear</button>
+    <button class="btn-sm" onclick="copyTranscript()">📋 Copy</button>
+    <button class="btn-sm" onclick="saveTranscript()">💾 Save</button>
+    <button class="btn-sm" onclick="window.location.href='dashboard.html'">← Dashboard</button>
+  </div>
+</div>
+
+<script>
+// ─── EMOTION DEFINITIONS ───
+const EMOTIONS = {
+  happy:    { emoji: '😊', color: '#fdcb6e', bg: 'rgba(253,203,110,0.08)', label: 'Happy',    keywords: ['happy','great','amazing','excellent','wonderful','fantastic','love','joy','excited','good','nice','awesome','perfect','brilliant','beautiful','delighted','glad'] },
+  sad:      { emoji: '😢', color: '#74b9ff', bg: 'rgba(116,185,255,0.08)', label: 'Sad',      keywords: ['sad','unhappy','depressed','crying','sorry','loss','miss','lonely','hurt','pain','grief','terrible','awful','bad'] },
+  angry:    { emoji: '😠', color: '#d63031', bg: 'rgba(214,48,49,0.08)',   label: 'Angry',    keywords: ['angry','hate','furious','rage','mad','annoyed','frustrated','irritated','upset','outrage','stupid','ridiculous'] },
+  fearful:  { emoji: '😨', color: '#a29bfe', bg: 'rgba(162,155,254,0.08)', label: 'Fear',     keywords: ['scared','afraid','fear','nervous','anxious','worry','terrified','frightened','panic','dread','horror'] },
+  surprised:{ emoji: '😲', color: '#00cec9', bg: 'rgba(0,206,201,0.08)',   label: 'Surprised', keywords: ['wow','surprised','shocking','unexpected','incredible','unbelievable','omg','whoa','really','seriously'] },
+  disgusted:{ emoji: '🤢', color: '#55efc4', bg: 'rgba(85,239,196,0.08)', label: 'Disgust',   keywords: ['disgusting','horrible','gross','nasty','awful','yuck','revolting','repulsive'] },
+  neutral:  { emoji: '😐', color: '#b2bec3', bg: 'rgba(178,190,195,0.08)', label: 'Neutral',  keywords: [] },
+  confident:{ emoji: '💪', color: '#6c5ce7', bg: 'rgba(108,92,231,0.08)', label: 'Confident', keywords: ['definitely','absolutely','certain','sure','confident','believe','know','will','can','must','clear'] },
+};
+
+let segments = [];
+let emotionHistory = [];
+let isRecording = false;
+let recognition = null;
+let currentEmotion = 'neutral';
+let scores = {};
+
+// Init grid
+function renderGrid() {
+  const grid = document.getElementById('emGrid');
+  grid.innerHTML = Object.entries(EMOTIONS).map(([key, em]) => `
+    <div class="em-card" id="emCard_${key}">
+      <span class="em-card-emoji">${em.emoji}</span>
+      <div class="em-card-label">${em.label}</div>
+      <div class="em-card-val" id="emScore_${key}" style="color:${em.color};">0%</div>
+    </div>`).join('');
+}
+
+// ─── EMOTION ANALYSIS ───
+function analyzeEmotion(text) {
+  const lower = text.toLowerCase();
+  const words = lower.split(/\W+/);
+  const raw = {};
+
+  Object.entries(EMOTIONS).forEach(([key, em]) => {
+    raw[key] = 0;
+    em.keywords.forEach(kw => {
+      if (words.some(w => w.includes(kw) || kw.includes(w))) raw[key]++;
+    });
+  });
+
+  // Ensure at least neutral
+  raw.neutral = Math.max(raw.neutral, 0.5);
+
+  // Sentence-level adjustments
+  if (/[!]{1,}/.test(text)) { raw.happy += 0.5; raw.surprised += 0.3; raw.angry += 0.2; }
+  if (/[?]{2,}/.test(text)) raw.surprised += 0.4;
+  if (/\b(not|no|never|don't|didn't|won't|can't)\b/i.test(text)) {
+    Object.keys(raw).forEach(k => k !== 'neutral' && k !== 'angry' ? raw[k] *= 0.6 : null);
+    raw.neutral += 0.3;
+  }
+
+  const total = Object.values(raw).reduce((a, b) => a + b, 0) || 1;
+  const pct = {};
+  Object.keys(raw).forEach(k => pct[k] = Math.round((raw[k] / total) * 100));
+
+  // Normalize to 100%
+  const sum = Object.values(pct).reduce((a, b) => a + b, 0);
+  if (sum !== 100) pct.neutral += (100 - sum);
+
+  // Dominant
+  let dominant = 'neutral';
+  let maxVal = 0;
+  Object.entries(pct).forEach(([k, v]) => { if (v > maxVal) { maxVal = v; dominant = k; } });
+
+  return { dominant, pct, confidence: maxVal };
+}
+
+function updateDisplay(dominant, pct, confidence, text) {
+  const em = EMOTIONS[dominant];
+  currentEmotion = dominant;
+
+  // Big display
+  document.getElementById('emotionEmoji').textContent = em.emoji;
+  document.getElementById('emotionName').textContent = em.label;
+  document.getElementById('emotionScore').textContent = `${confidence}% confidence · detected in "${text.substring(0,40)}${text.length > 40 ? '…' : ''}"`;
+  document.getElementById('emotionDisplay').style.setProperty('--emotion-bg', em.bg);
+  document.getElementById('confBar').style.background = em.color;
+  document.getElementById('confBar').style.width = confidence + '%';
+
+  // Grid cards
+  Object.entries(pct).forEach(([key, val]) => {
+    const scoreEl = document.getElementById('emScore_' + key);
+    const cardEl = document.getElementById('emCard_' + key);
+    if (scoreEl) scoreEl.textContent = val + '%';
+    if (cardEl) {
+      cardEl.classList.toggle('active', key === dominant);
+      cardEl.style.borderColor = key === dominant ? EMOTIONS[key].color : 'transparent';
+    }
+  });
+
+  emotionHistory.push({ emotion: dominant, color: em.color });
+  updateTimeline();
+}
+
+function updateTimeline() {
+  const tl = document.getElementById('emTimeline');
+  const recent = emotionHistory.slice(-20);
+  if (!recent.length) { tl.innerHTML = '<div style="color:var(--text-muted);font-size:0.8rem;align-self:center;">No data yet.</div>'; return; }
+
+  tl.innerHTML = recent.map((h, i) => `
+    <div class="em-bar-wrap" title="${EMOTIONS[h.emotion]?.label}">
+      <div class="em-bar" style="background:${h.color};height:${40 + Math.random()*20}px;"></div>
+      <div class="em-bar-label">${EMOTIONS[h.emotion]?.emoji || '💬'}</div>
+    </div>`).join('');
+}
+
+// ─── RECORDING ───
+function toggleRec() {
+  if (isRecording) stopRec(); else startRec();
+}
+
+function startRec() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Emotion detection requires Chrome browser with speech recognition.'); return; }
+
+  recognition = new SR();
+  recognition.lang = 'en-US';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  recognition.onstart = () => {
+    isRecording = true;
+    const btn = document.getElementById('emRecBtn');
+    btn.textContent = '⏹ Stop'; btn.classList.add('stop');
+    document.getElementById('emDot').classList.add('active');
+    document.getElementById('emStatus').textContent = '🎙 Listening… speak naturally for best results.';
+  };
+
+  let interimText = '';
+  recognition.onresult = (e) => {
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal && t.trim().length > 3) {
+        const { dominant, pct, confidence } = analyzeEmotion(t);
+        updateDisplay(dominant, pct, confidence, t);
+        addSegment(t, dominant, pct, confidence);
+        document.getElementById('emStatus').textContent = `Detected: ${EMOTIONS[dominant].label} (${confidence}%) · Keep speaking!`;
+
+        // Update stats
+        try {
+          const session = JSON.parse(localStorage.getItem('vc_session') || 'null');
+          if (session && !session.guest) {
+            const stats = JSON.parse(localStorage.getItem('vc_stats_' + session.username) || '{}');
+            stats.emotions = (stats.emotions || 0) + 1;
+            localStorage.setItem('vc_stats_' + session.username, JSON.stringify(stats));
+          }
+        } catch {}
+      } else {
+        interimText = t;
+        if (t.trim().length > 5) {
+          const { dominant } = analyzeEmotion(t);
+          document.getElementById('emotionEmoji').textContent = EMOTIONS[dominant].emoji;
+        }
+      }
+    }
+  };
+
+  recognition.onerror = (e) => { document.getElementById('emStatus').textContent = 'Error: ' + e.error; stopRec(); };
+  recognition.onend = () => { if (isRecording) recognition.start(); };
+  recognition.start();
+}
+
+function stopRec() {
+  isRecording = false;
+  if (recognition) { recognition.onend = null; recognition.stop(); recognition = null; }
+  const btn = document.getElementById('emRecBtn');
+  btn.textContent = '💡 Detect Emotions'; btn.classList.remove('stop');
+  document.getElementById('emDot').classList.remove('active');
+  document.getElementById('emStatus').textContent = 'Recording stopped. Press Detect Emotions to continue.';
+}
+
+function addSegment(text, dominant, pct, confidence) {
+  const em = EMOTIONS[dominant];
+  segments.push({ text, dominant, confidence, time: new Date().toLocaleTimeString() });
+  const container = document.getElementById('emTranscript');
+  if (segments.length === 1) container.innerHTML = '';
+
+  const div = document.createElement('div');
+  div.className = 'em-segment';
+  div.innerHTML = `
+    <div class="em-seg-icon">${em.emoji}</div>
+    <div class="em-seg-body">
+      <span class="em-seg-tag" style="background:${em.color};">${em.label} ${confidence}%</span>
+      <div class="em-seg-text">${text}</div>
+    </div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function clearAll() {
+  if (!confirm('Clear all emotion data?')) return;
+  segments = []; emotionHistory = [];
+  document.getElementById('emTranscript').innerHTML = '<div class="empty-em"><p>🎙️ Speak to see emotion-tagged transcript here</p></div>';
+  updateTimeline();
+  renderGrid();
+  document.getElementById('emotionEmoji').textContent = '💬';
+  document.getElementById('emotionName').textContent = 'Waiting…';
+  document.getElementById('emotionScore').textContent = 'Start speaking to detect emotions';
+  document.getElementById('confBar').style.width = '0%';
+}
+
+function copyTranscript() {
+  const text = segments.map(s => `[${EMOTIONS[s.dominant].label}] ${s.text}`).join('\n');
+  navigator.clipboard.writeText(text).then(() => alert('✓ Emotion transcript copied!'));
+}
+
+async function saveTranscript() {
+  const text = segments.map(s => `[${EMOTIONS[s.dominant].label} ${s.confidence}%] ${s.text}`).join('\n');
+  if (!text) { alert('Nothing to save!'); return; }
+  try {
+    const res = await fetch('/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: 'Emotion Detection Transcript\n\n' + text, language: 'english', openNotepad: true })
+    });
+    const data = await res.json();
+    if (data.success) alert('✓ Saved: ' + data.filename);
+    else alert('Save failed: ' + data.message);
+  } catch { alert('Backend not running. Start Flask server first.'); }
+}
+
+// INIT
+renderGrid();
+</script>
+</body>
+</html>

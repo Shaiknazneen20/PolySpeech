@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VoiceCraft — Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="mobile.css">
+<style>
+  .login-wrap {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .login-card {
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.95);
+    border-radius: 28px;
+    padding: 48px 44px;
+    width: 100%; max-width: 420px;
+    box-shadow: 0 24px 64px rgba(60,70,130,0.12);
+    position: relative; z-index: 1;
+  }
+  .login-logo {
+    text-align: center; margin-bottom: 32px;
+  }
+  .login-logo .logo-icon {
+    font-size: 2.5rem; color: var(--page-accent, #6c5ce7);
+    display: block; margin-bottom: 8px;
+  }
+  .login-logo h1 {
+    font-family: var(--font-serif, 'Playfair Display', serif);
+    font-size: 1.8rem; font-weight: 700;
+    color: var(--text-head, #1a1d2e); margin: 0;
+  }
+  .login-logo p {
+    color: var(--text-muted, #7a8199);
+    font-size: 0.875rem; margin: 6px 0 0;
+  }
+  .tabs {
+    display: flex; background: rgba(60,70,130,0.06);
+    border-radius: 12px; padding: 4px; margin-bottom: 28px;
+  }
+  .tab-btn {
+    flex: 1; padding: 10px; border: none; background: transparent;
+    font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+    font-size: 0.875rem; font-weight: 600;
+    color: var(--text-muted, #7a8199); cursor: pointer;
+    border-radius: 9px; transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: #fff;
+    color: var(--page-accent, #6c5ce7);
+    box-shadow: 0 2px 10px rgba(60,70,130,0.1);
+  }
+  .form-group { margin-bottom: 18px; }
+  .form-label {
+    display: block; font-size: 0.8rem; font-weight: 700;
+    color: var(--text-soft, #4a5270); margin-bottom: 7px;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .form-input {
+    width: 100%; padding: 13px 16px;
+    border: 1.5px solid rgba(60,70,130,0.15);
+    border-radius: 12px; background: rgba(255,255,255,0.8);
+    font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+    font-size: 0.95rem; color: var(--text-head, #1a1d2e);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-sizing: border-box; outline: none;
+  }
+  .form-input:focus {
+    border-color: var(--page-accent, #6c5ce7);
+    box-shadow: 0 0 0 3px rgba(108,92,231,0.12);
+  }
+  .btn-login {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    border: none; border-radius: 12px; cursor: pointer;
+    font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+    font-size: 0.95rem; font-weight: 700; color: #fff;
+    transition: all 0.22s; margin-top: 8px;
+    box-shadow: 0 8px 24px rgba(108,92,231,0.28);
+  }
+  .btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(108,92,231,0.36);
+  }
+  .btn-login:active { transform: translateY(0); }
+  .error-msg {
+    background: rgba(220,50,50,0.08); border: 1px solid rgba(220,50,50,0.2);
+    color: #c0392b; border-radius: 10px; padding: 10px 14px;
+    font-size: 0.85rem; margin-bottom: 16px; display: none;
+  }
+  .guest-link {
+    text-align: center; margin-top: 20px;
+    font-size: 0.85rem; color: var(--text-muted, #7a8199);
+  }
+  .guest-link a {
+    color: var(--page-accent, #6c5ce7); text-decoration: none;
+    font-weight: 600; cursor: pointer;
+  }
+  .orb-extra {
+    position: fixed; top: -100px; left: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(108,92,231,0.15) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  @media (max-width: 480px) {
+    .login-card { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body class="page-home">
+<div class="orb-extra"></div>
+
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="logo-icon">◈</span>
+      <h1>VoiceCraft</h1>
+      <p>Sign in to access your speech dashboard</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="loginTab" onclick="switchTab('login')">Sign In</button>
+      <button class="tab-btn" id="registerTab" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <div id="errorMsg" class="error-msg"></div>
+
+    <!-- Login Form -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" id="loginUser" class="form-input" placeholder="Enter your username" autocomplete="username"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="loginPass" class="form-input" placeholder="Enter your password" autocomplete="current-password"/>
+      </div>
+      <button class="btn-login" onclick="doLogin()">Sign In →</button>
+    </div>
+
+    <!-- Register Form -->
+    <div id="registerForm" style="display:none;">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="regName" class="form-input" placeholder="Your name"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" id="regUser" class="form-input" placeholder="Choose a username"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="regPass" class="form-input" placeholder="Create a password"/>
+      </div>
+      <button class="btn-login" onclick="doRegister()">Create Account →</button>
+    </div>
+
+    <div class="guest-link">
+      <a onclick="guestMode()">Continue as Guest</a> · No account needed
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── TAB SWITCH ───
+function switchTab(tab) {
+  document.getElementById('loginForm').style.display = tab === 'login' ? '' : 'none';
+  document.getElementById('registerForm').style.display = tab === 'register' ? '' : 'none';
+  document.getElementById('loginTab').classList.toggle('active', tab === 'login');
+  document.getElementById('registerTab').classList.toggle('active', tab === 'register');
+  hideError();
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg; el.style.display = 'block';
+}
+function hideError() {
+  document.getElementById('errorMsg').style.display = 'none';
+}
+
+// ─── USERS STORED IN LOCALSTORAGE ───
+function getUsers() {
+  try { return JSON.parse(localStorage.getItem('vc_users') || '{}'); } catch { return {}; }
+}
+function saveUsers(users) {
+  localStorage.setItem('vc_users', JSON.stringify(users));
+}
+
+// ─── LOGIN ───
+function doLogin() {
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if (!user || !pass) { showError('Please fill in all fields.'); return; }
+
+  const users = getUsers();
+  if (!users[user]) { showError('Username not found. Please register first.'); return; }
+  if (users[user].password !== btoa(pass)) { showError('Incorrect password.'); return; }
+
+  // Store session
+  const session = { username: user, name: users[user].name, loginTime: Date.now() };
+  localStorage.setItem('vc_session', JSON.stringify(session));
+
+  // Track login stats
+  const stats = JSON.parse(localStorage.getItem('vc_stats_' + user) || '{"sessions":0,"transcripts":0,"speakers":0}');
+  stats.sessions++;
+  stats.lastLogin = new Date().toLocaleString();
+  localStorage.setItem('vc_stats_' + user, JSON.stringify(stats));
+
+  window.location.href = 'dashboard.html';
+}
+
+// ─── REGISTER ───
+function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const user = document.getElementById('regUser').value.trim();
+  const pass = document.getElementById('regPass').value;
+
+  if (!name || !user || !pass) { showError('Please fill in all fields.'); return; }
+  if (user.length < 3) { showError('Username must be at least 3 characters.'); return; }
+  if (pass.length < 4) { showError('Password must be at least 4 characters.'); return; }
+
+  const users = getUsers();
+  if (users[user]) { showError('Username already taken. Choose another.'); return; }
+
+  users[user] = { name, password: btoa(pass), created: Date.now() };
+  saveUsers(users);
+
+  const stats = { sessions: 0, transcripts: 0, speakers: 0, emotions: 0 };
+  localStorage.setItem('vc_stats_' + user, JSON.stringify(stats));
+
+  // Auto-login
+  const session = { username: user, name, loginTime: Date.now() };
+  localStorage.setItem('vc_session', JSON.stringify(session));
+  window.location.href = 'dashboard.html';
+}
+
+// ─── GUEST ───
+function guestMode() {
+  localStorage.setItem('vc_session', JSON.stringify({ username: 'guest', name: 'Guest', guest: true, loginTime: Date.now() }));
+  window.location.href = 'dashboard.html';
+}
+
+// ─── ENTER KEY ───
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    const loginVisible = document.getElementById('loginForm').style.display !== 'none';
+    if (loginVisible) doLogin(); else doRegister();
+  }
+});
+
+// ─── REDIRECT IF ALREADY LOGGED IN ───
+const existing = localStorage.getItem('vc_session');
+if (existing) {
+  try {
+    const s = JSON.parse(existing);
+    const age = Date.now() - s.loginTime;
+    if (age < 24 * 60 * 60 * 1000) window.location.href = 'dashboard.html';
+    else localStorage.removeItem('vc_session');
+  } catch {}
+}
+</script>
+</body>
+</html>

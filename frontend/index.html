@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PolySpeech — Multi-Language Speech Recognition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body class="page-home">
+
+<div class="orb-extra"></div>
+
+<nav class="navbar">
+  <div class="nav-logo">
+    <div class="logo-icon">◈</div>
+    <span>PolySpeech</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <a href="saved_files.html" class="nav-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Saved Files
+    </a>
+    <a id="navAuthBtn" href="login.html" class="nav-link" style="background:rgba(108,92,231,0.1);color:#6c5ce7;border:1px solid rgba(108,92,231,0.2);">👤 Sign In</a>
+  </div>
+</nav>
+
+<div class="hero-section">
+  <div class="hero-eyebrow">
+    <span class="hero-dot"></span>
+    AI-Powered Recognition
+  </div>
+  <h1 class="hero-title">Speak in Any<br><span>Language</span></h1>
+  <p class="hero-subtitle">Real-time speech recognition, translation, and transcription across 7 Indian languages.</p>
+</div>
+
+<div class="lang-grid">
+  <div class="lang-card" onclick="go('english.html')" style="--card-tint:rgba(58,143,199,0.07)">
+    <span class="lang-emoji">🇬🇧</span>
+    <div class="lang-name">English</div>
+    <div class="lang-script">Latin Script</div>
+  </div>
+  <div class="lang-card" onclick="go('telugu.html')" style="--card-tint:rgba(212,118,59,0.07)">
+    <span class="lang-emoji">🔶</span>
+    <div class="lang-name">Telugu</div>
+    <div class="lang-script">తెలుగు</div>
+  </div>
+  <div class="lang-card" onclick="go('hindi.html')" style="--card-tint:rgba(201,124,26,0.07)">
+    <span class="lang-emoji">🇮🇳</span>
+    <div class="lang-name">Hindi</div>
+    <div class="lang-script">हिन्दी</div>
+  </div>
+  <div class="lang-card" onclick="go('tamil.html')" style="--card-tint:rgba(196,86,122,0.07)">
+    <span class="lang-emoji">🌺</span>
+    <div class="lang-name">Tamil</div>
+    <div class="lang-script">தமிழ்</div>
+  </div>
+  <div class="lang-card" onclick="go('malayalam.html')" style="--card-tint:rgba(45,158,114,0.07)">
+    <span class="lang-emoji">🌴</span>
+    <div class="lang-name">Malayalam</div>
+    <div class="lang-script">മലയാളം</div>
+  </div>
+  <div class="lang-card" onclick="go('kannada.html')" style="--card-tint:rgba(184,134,11,0.07)">
+    <span class="lang-emoji">🏛️</span>
+    <div class="lang-name">Kannada</div>
+    <div class="lang-script">ಕನ್ನಡ</div>
+  </div>
+  <div class="lang-card" onclick="go('urdu.html')" style="--card-tint:rgba(112,85,192,0.07)">
+    <span class="lang-emoji">🌙</span>
+    <div class="lang-name">Urdu</div>
+    <div class="lang-script">اردو</div>
+  </div>
+</div>
+
+<div class="saved-files-link">
+  <a href="saved_files.html">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    View Saved Transcripts
+  </a>
+</div>
+
+<!-- ✨ New Features Strip -->
+<div style="max-width:760px;margin:0 auto 60px;padding:0 20px;position:relative;z-index:1;">
+  <div style="text-align:center;font-size:0.72rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:rgba(60,70,130,0.4);margin-bottom:14px;">✨ New Features</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+    <a href="speaker.html" style="display:flex;align-items:center;gap:14px;background:rgba(255,255,255,0.82);border:1px solid rgba(255,255,255,0.95);border-radius:16px;padding:16px 18px;text-decoration:none;transition:all 0.24s;box-shadow:0 3px 14px rgba(60,70,130,0.07);" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+      <span style="font-size:1.8rem;">🎙️</span>
+      <div>
+        <div style="font-weight:800;font-size:0.9rem;color:#1a1d2e;">Speaker Recognition</div>
+        <div style="font-size:0.75rem;color:#7a8199;margin-top:2px;">Identify multiple speakers</div>
+      </div>
+      <span style="margin-left:auto;background:rgba(108,92,231,0.1);color:#6c5ce7;font-size:0.65rem;font-weight:800;padding:3px 9px;border-radius:50px;white-space:nowrap;">NEW</span>
+    </a>
+    <a href="emotion.html" style="display:flex;align-items:center;gap:14px;background:rgba(255,255,255,0.82);border:1px solid rgba(255,255,255,0.95);border-radius:16px;padding:16px 18px;text-decoration:none;transition:all 0.24s;box-shadow:0 3px 14px rgba(60,70,130,0.07);" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+      <span style="font-size:1.8rem;">💡</span>
+      <div>
+        <div style="font-weight:800;font-size:0.9rem;color:#1a1d2e;">Emotion Detection</div>
+        <div style="font-size:0.75rem;color:#7a8199;margin-top:2px;">Real-time sentiment analysis</div>
+      </div>
+      <span style="margin-left:auto;background:rgba(232,67,147,0.1);color:#e84393;font-size:0.65rem;font-weight:800;padding:3px 9px;border-radius:50px;white-space:nowrap;">NEW</span>
+    </a>
+    <a href="dashboard.html" style="display:flex;align-items:center;gap:14px;background:rgba(255,255,255,0.82);border:1px solid rgba(255,255,255,0.95);border-radius:16px;padding:16px 18px;text-decoration:none;transition:all 0.24s;box-shadow:0 3px 14px rgba(60,70,130,0.07);" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+      <span style="font-size:1.8rem;">📊</span>
+      <div>
+        <div style="font-weight:800;font-size:0.9rem;color:#1a1d2e;">My Dashboard</div>
+        <div style="font-size:0.75rem;color:#7a8199;margin-top:2px;">Stats, history &amp; settings</div>
+      </div>
+      <span style="margin-left:auto;background:rgba(0,184,148,0.1);color:#00b894;font-size:0.65rem;font-weight:800;padding:3px 9px;border-radius:50px;white-space:nowrap;">NEW</span>
+    </a>
+  </div>
+</div>
+
+<!-- Mobile Bottom Nav -->
+<nav class="mobile-bottom-nav">
+  <a href="index.html" class="active">
+    <span class="nav-icon">🏠</span>Home
+  </a>
+  <a href="speaker.html">
+    <span class="nav-icon">🎙️</span>Speakers
+  </a>
+  <a href="emotion.html">
+    <span class="nav-icon">💡</span>Emotions
+  </a>
+  <a href="saved_files.html">
+    <span class="nav-icon">📂</span>Files
+  </a>
+  <a href="dashboard.html" id="mobileAuthLink">
+    <span class="nav-icon">👤</span>Me
+  </a>
+</nav>
+
+<script>
+function go(page) { window.location.href = page; }
+
+// Session-aware nav
+try {
+  const s = JSON.parse(localStorage.getItem('vc_session') || 'null');
+  if (s && (Date.now() - s.loginTime) < 86400000) {
+    const btn = document.getElementById('navAuthBtn');
+    if (btn) { btn.textContent = '📊 Dashboard'; btn.href = 'dashboard.html'; }
+  }
+} catch {}
+</script>
+</body>
+</html>

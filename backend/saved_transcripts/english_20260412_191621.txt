@@ -1,0 +1,9 @@
+VoiceCraft — Speech Transcript
+========================================
+Language : English
+Date     : April 12, 2026  07:16:21 PM
+========================================
+
+Emotion Detection Transcript
+
+[Neutral 100%] hello hi hello hi
